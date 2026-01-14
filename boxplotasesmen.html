@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LKPD Matematika - Box Plot</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style>
+        body {
+            background-color: #f0fdf4;
+            background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%2316a34a' fill-opacity='0.1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
+        }
+        .question-card {
+            transition: all 0.3s ease;
+        }
+        .question-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+        /* Custom Radio Button Styling */
+        input[type="radio"] {
+            accent-color: #16a34a;
+            width: 1.2em;
+            height: 1.2em;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body class="min-h-screen py-8 px-4 sm:px-6 lg:px-8 text-slate-800">
+
+    <div class="max-w-4xl mx-auto space-y-8">
+        
+        <!-- Header Section -->
+        <div class="glass-panel rounded-2xl p-6 sm:p-10 text-center border-t-8 border-green-600">
+            <h1 class="text-2xl sm:text-3xl font-bold text-green-800 mb-2">LEMBAR KEGIATAN PESERTA DIDIK MATEMATIKA</h1>
+            <p class="text-gray-600 font-medium">Materi: Statistika (Box Plot) - Kelas X</p>
+        </div>
+
+        <!-- Student Identity Form -->
+        <form id="lkpdForm" class="space-y-8" onsubmit="event.preventDefault(); submitData();">
+            
+            <div class="glass-panel rounded-2xl p-6 sm:p-8 space-y-6">
+                <h2 class="text-xl font-bold text-gray-800 border-b pb-2">Identitas Siswa</h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label for="nama" class="block text-sm font-medium text-gray-700 mb-1">Nama Siswa</label>
+                        <input type="text" id="nama" name="nama" required 
+                            class="w-full rounded-lg border-gray-300 border p-3 focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none transition"
+                            placeholder="Masukkan nama lengkap">
+                    </div>
+                    <div>
+                        <label for="kelas" class="block text-sm font-medium text-gray-700 mb-1">Kelas</label>
+                        <input type="text" id="kelas" name="kelas" required 
+                            class="w-full rounded-lg border-gray-300 border p-3 focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none transition"
+                            placeholder="Contoh: X IPA 1">
+                    </div>
+                </div>
+                <div>
+                    <label for="tujuan" class="block text-sm font-medium text-gray-700 mb-1">Tujuan Pembelajaran</label>
+                    <input type="text" id="tujuan" name="tujuan" 
+                        class="w-full rounded-lg border-gray-300 border p-3 bg-gray-50 focus:ring-2 focus:ring-green-500 outline-none transition"
+                        value="Membuat dan menginterpretasi diagram box plot dan menggunakannya untuk membandingkan himpunan data." readonly>
+                </div>
+            </div>
+
+            <!-- Instructions -->
+            <div class="glass-panel rounded-2xl p-6 sm:p-8 bg-blue-50 border-l-4 border-blue-500">
+                <h3 class="font-bold text-blue-800 mb-2 text-lg">Petunjuk Pengerjaan:</h3>
+                <ul class="list-disc list-inside text-gray-700 space-y-1 ml-2">
+                    <li>Isilah identitas diri dengan lengkap dan benar.</li>
+                    <li>Bacalah setiap soal dengan teliti sebelum menjawab.</li>
+                    <li>Pilihlah satu jawaban yang paling benar dengan menekan lingkaran di sebelah opsi.</li>
+                    <li>Periksa kembali jawaban sebelum menekan tombol Kirim.</li>
+                    <li>Nilai akan dihitung otomatis (Skor 0-100).</li>
+                </ul>
+            </div>
+
+            <!-- Questions Section -->
+            <div class="space-y-6">
+                
+                <!-- SVG Definition for reusable Box Plot visuals -->
+                <svg style="display: none;">
+                    <defs>
+                        <!-- Standard Box Plot Template: Min 10, Q1 30, Med 50, Q3 70, Max 90 -->
+                        <symbol id="boxplot-standard" viewBox="0 0 400 100">
+                            <line x1="20" y1="80" x2="380" y2="80" stroke="black" stroke-width="2" /> <!-- Axis -->
+                            <rect x="120" y="30" width="160" height="40" fill="#e0f2fe" stroke="black" stroke-width="2"/> <!-- Box (30% to 70%) -->
+                            <line x1="200" y1="30" x2="200" y2="70" stroke="black" stroke-width="2" /> <!-- Median (50%) -->
+                            <line x1="40" y1="50" x2="120" y2="50" stroke="black" stroke-width="2" /> <!-- Left Whisker -->
+                            <line x1="280" y1="50" x2="360" y2="50" stroke="black" stroke-width="2" /> <!-- Right Whisker -->
+                            <line x1="40" y1="40" x2="40" y2="60" stroke="black" stroke-width="2" /> <!-- Min -->
+                            <line x1="360" y1="40" x2="360" y2="60" stroke="black" stroke-width="2" /> <!-- Max -->
+                            <!-- Labels -->
+                            <text x="40" y="95" text-anchor="middle">10</text>
+                            <text x="120" y="95" text-anchor="middle">30</text>
+                            <text x="200" y="95" text-anchor="middle">50</text>
+                            <text x="280" y="95" text-anchor="middle">70</text>
+                            <text x="360" y="95" text-anchor="middle">90</text>
+                        </symbol>
+                    </defs>
+                </svg>
+
+                <!-- Q1 -->
+                <div class="glass-panel rounded-2xl p-6 question-card">
+                    <p class="font-bold text-lg mb-4">1. Apa nama lain dari diagram Box Plot?</p>
+                    <div class="space-y-2">
+                        <label class="flex items-center space-x-3 p-2 hover:bg-green-50 rounded cursor-pointer">
+                            <input type="radio" name="q1" value="A">
+                            <span>A. Diagram Lingkaran</span>
+                        </label>
+                        <label class="flex items-center space-x-3 p-2 hover:bg-green-50 rounded cursor-pointer">
+                            <input type="radio" name="q1" value="B">
+                            <span>B. Diagram Batang Daun</span>
+                        </label>
+                        <label class="flex items-center space-x-3 p-2 hover:bg-green-50 rounded cursor-pointer">
+                            <input type="radio" name="q1" value="C">
+                            <span>C. Diagram Kotak Garis</span>
+                        </label>
+                        <label class="flex items-center space-x-3 p-2 hover:bg-green-50 rounded cursor-pointer">
+                            <input type="radio" name="q1" value="D">
+                            <span>D. Histogram</span>
+                        </label>
+                        <label class="flex items-center space-x-3 p-2 hover:bg-green-50 rounded cursor-pointer">
+                            <input type="radio" name="q1" value="E">
+                            <span>E. Poligon Frekuensi</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Q2 -->
+                <div class="glass-panel rounded-2xl p-6 question-card">
+                    <p class="font-bold text-lg mb-4">2. Perhatikan gambar Box Plot berikut:</p>
+                    <div class="mb-4 flex justify-center">
+                        <svg class="w-full max-w-md h-24 border rounded bg-white p-2">
+                            <use href="#boxplot-standard" />
+                        </svg>
+                    </div>
+                    <p class="mb-3">Berapakah nilai median dari data di atas?</p>
+                    <div class="space-y-2">
+                        <label class="flex items-center space-x-3 p-2 hover:bg-green-50 rounded cursor-pointer">
+                            <input type="radio" name="q2" value="A">
+                            <span>A. 10</span>
+                        </label>
+                        <label class="flex items-center space-x-3 p-2 hover:bg-green-50 rounded cursor-pointer">
+                            <input type="radio" name="q2" value="B">
+                            <span>B. 30</span>
+                        </label>
+                        <label class="flex items-center space-x-3 p-2 hover:bg-green-50 rounded cursor-pointer">
+                            <input type="radio" name="q2" value="C">
+                            <span>C. 50</span>
+                        </label>
+                        <label class="flex items-center space-x-3 p-2 hover:bg-green-50 rounded cursor-pointer">
+                            <input type="radio" name="q2" value="D">
+                            <span>D. 70</span>
+                        </label>
+                        <label class="flex items-center space-x-3 p-2 hover:bg-green-50 rounded cursor-pointer">
+                            <input type="radio" name="q2" value="E">
+                            <span>E. 90</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Q3 -->
+                <div class="glass-panel rounded-2xl p-6 question-card">
+                    <p class="font-bold text-lg mb-4">3. Dari gambar Box Plot pada soal nomor 2, berapakah nilai Kuartil Bawah (Q1)?</p>
+                    <div class="space-y-2">
+                        <label class="flex items-center space-x-3 p-2 hover:bg-green-50 rounded cursor-pointer">
+                            <input type="radio" name="q3" value="A">
+                            <span>A. 10</span>
+                        </label>
+                        <label class="flex items-center space-x-3 p-2 hover:bg-green-50 rounded cursor-pointer">
+                            <input type="radio" name="q3" value="B">
+                            <span>B. 30</span>
+                        </label>
+                        <label class="flex items-center space-x-3 p-2 hover:bg-green-50 rounded cursor-pointer">
+                            <input type="radio" name="q3" value="C">
+                            <span>C. 50</span>
+                        </label>
+                        <label class="flex items-center space-x-3 p-2 hover:bg-green-50 rounded cursor-pointer">
+                            <input type="radio" name="q3" value="D">
+                            <span>D. 70</span>
+                        </label>
+                        <label class="flex items-center space-x-3 p-2 hover:bg-green-50 rounded cursor-pointer">
+                            <input type="radio" name="q3" value="E">
+                            <span>E. 90</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Q4 -->
+                <div class="glass-panel rounded-2xl p-6 question-card">
+                    <p class="font-bold text-lg mb-4">4. Berdasarkan gambar pada soal nomor 2, berapakah Jangkauan Antar Kuartil (IQR)?</p>
+                    <p class="text-sm text-gray-500 mb-2">Rumus IQR = Q3 - Q1</p>
+                    <div class="space-y-2">
+                        <label class="flex items-center space-x-3 p-2 hover:bg-green-50 rounded cursor-pointer">
+                            <input type="radio" name="q4" value="A">
+                            <span>A. 20</span>
+                        </label>
+                        <label class="flex items-center space-x-3 p-2 hover:bg-green-50 rounded cursor-pointer">
+                            <input type="radio" name="q4" value="B">
+                            <span>B. 30</span>
+                        </label>
+                        <label class="flex items-center space-x-3 p-2 hover:bg-green-50 rounded cursor-pointer">
+                            <input type="radio" name="q4" value="C">
+                            <span>C. 40</span>
+                        </label>
+                        <label class="flex items-center space-x-3 p-2 hover:bg-green-50 rounded cursor-pointer">
+                            <input type="radio" name="q4" value="D">
+                            <span>D. 50</span>
+                        </label>
+                        <label class="flex items-center space-x-3 p-2 hover:bg-green-50 rounded cursor-pointer">
+                            <input type="radio" name="q4" value="E">
+                            <span>E. 60</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Q5 -->
+                <div class="glass-panel rounded-2xl p-6 question-card">
+                    <p class="font-bold text-lg mb-4">5. Bagian "kotak" pada Box Plot merepresentasikan berapa persen data?</p>
+                    <div class="space-y-2">
+                        <label class="flex items-center space-x-3 p-2 hover:bg-green-50 rounded cursor-pointer">
+                            <input type="radio" name="q5" value="A">
+                            <span>A. 25% data terkecil</span>
+                        </label>
+                        <label class="flex items-center space-x-3 p-2 hover:bg-green-50 rounded cursor-pointer">
+                            <input type="radio" name="q5" value="B">
+                            <span>B. 25% data terbesar</span>
+                        </label>
+                        <label class="flex items-center space-x-3 p-2 hover:bg-green-50 rounded cursor-pointer">
+                            <input type="radio" name="q5" value="C">
+                            <span>C. 50% data di tengah (dari Q1 sampai Q3)</span>
+                        </label>
+                        <label class="flex items-center space-x-3 p-2 hover:bg-green-50 rounded cursor-pointer">
+                            <input type="radio" name="q5" value="D">
+                            <span>D. 100% keseluruhan data</span>
+                        </label>
+                        <label class="flex items-center space-x-3 p-2 hover:bg-green-50 rounded cursor-pointer">
+                            <input type="radio" name="q5" value="E">
+                            <span>E. Hanya data median saja</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Q6 -->
+                <div class="glass-panel rounded-2xl p-6 question-card">
+                    <p class="font-bold text-lg mb-4">6. Apa yang dimaksud dengan "Whisker" atau garis pada Box Plot?</p>
+                    <div class="space-y-2">
+                        <label class="flex items-center space-x-3 p-2 hover:bg-green-50 rounded cursor-pointer">
+                            <input type="radio" name="q6" value="A">
+                            <span>A. Garis yang menunjukkan rata-rata (mean)</span>
+                        </label>
+                        <label class="flex items-center space-x-3 p-2 hover:bg-green-50 rounded cursor-pointer">
+                            <input type="radio" name="q6" value="B">
+                            <span>B. Garis perpanjangan dari kotak ke nilai minimum dan maksimum (selain outlier)</span>
+                        </label>
+                        <label class="flex items-center space-x-3 p-2 hover:bg-green-50 rounded cursor-pointer">
+                            <input type="radio" name="q6" value="C">
+                            <span>C. Garis yang membagi kotak menjadi dua bagian sama besar</span>
+                        </label>
+                        <label class="flex items-center space-x-3 p-2 hover:bg-green-50 rounded cursor-pointer">
+                            <input type="radio" name="q6" value="D">
+                            <span>D. Garis horizontal sumbu X</span>
+                        </label>
+                        <label class="flex items-center space-x-3 p-2 hover:bg-green-50 rounded cursor-pointer">
+                            <input type="radio" name="q6" value="E">
+                            <span>E. Garis penunjuk modus</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Q7 -->
+                <div class="glass-panel rounded-2xl p-6 question-card">
+                    <p class="font-bold text-lg mb-4">7. Diketahui data Box Plot A memiliki panjang kotak yang lebih pendek dibanding Box Plot B. Artinya?</p>
+                    <div class="space-y-2">
+                        <label class="flex items-center space-x-3 p-2 hover:bg-green-50 rounded cursor-pointer">
+                            <input type="radio" name="q7" value="A">
+                            <span>A. Data A lebih bervariasi (menyebar) dibanding Data B</span>
+                        </label>
+                        <label class="flex items-center space-x-3 p-2 hover:bg-green-50 rounded cursor-pointer">
+                            <input type="radio" name="q7" value="B">
+                            <span>B. Data A lebih homogen (memusat) dibanding Data B pada bagian tengah data</span>
+                        </label>
+                        <label class="flex items-center space-x-3 p-2 hover:bg-green-50 rounded cursor-pointer">
+                            <input type="radio" name="q7" value="C">
+                            <span>C. Median Data A pasti lebih besar dari Data B</span>
+                        </label>
+                        <label class="flex items-center space-x-3 p-2 hover:bg-green-50 rounded cursor-pointer">
+                            <input type="radio" name="q7" value="D">
+                            <span>D. Data A memiliki lebih banyak outlier</span>
+                        </label>
+                        <label class="flex items-center space-x-3 p-2 hover:bg-green-50 rounded cursor-pointer">
+                            <input type="radio" name="q7" value="E">
+                            <span>E. Jumlah sampel Data A lebih sedikit</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Q8 -->
+                <div class="glass-panel rounded-2xl p-6 question-card">
+                    <p class="font-bold text-lg mb-4">8. Sebuah data dianggap sebagai pencilan (outlier) jika nilainya...</p>
+                    <div class="space-y-2">
+                        <label class="flex items-center space-x-3 p-2 hover:bg-green-50 rounded cursor-pointer">
+                            <input type="radio" name="q8" value="A">
+                            <span>A. Lebih besar dari Q3</span>
+                        </label>
+                        <label class="flex items-center space-x-3 p-2 hover:bg-green-50 rounded cursor-pointer">
+                            <input type="radio" name="q8" value="B">
+                            <span>B. Lebih kecil dari Q1</span>
+                        </label>
+                        <label class="flex items-center space-x-3 p-2 hover:bg-green-50 rounded cursor-pointer">
+                            <input type="radio" name="q8" value="C">
+                            <span>C. Berada di luar batas pagar dalam (Q1 - 1.5*IQR atau Q3 + 1.5*IQR)</span>
+                        </label>
+                        <label class="flex items-center space-x-3 p-2 hover:bg-green-50 rounded cursor-pointer">
+                            <input type="radio" name="q8" value="D">
+                            <span>D. Sama dengan nilai rata-rata</span>
+                        </label>
+                        <label class="flex items-center space-x-3 p-2 hover:bg-green-50 rounded cursor-pointer">
+                            <input type="radio" name="q8" value="E">
+                            <span>E. Bernilai negatif</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Q9 -->
+                <div class="glass-panel rounded-2xl p-6 question-card">
+                    <p class="font-bold text-lg mb-4">9. Jika garis median pada kotak berada lebih dekat ke Q1 dibanding ke Q3, maka bentuk distribusi datanya adalah...</p>
+                    <div class="space-y-2">
+                        <label class="flex items-center space-x-3 p-2 hover:bg-green-50 rounded cursor-pointer">
+                            <input type="radio" name="q9" value="A">
+                            <span>A. Simetris (Normal)</span>
+                        </label>
+                        <label class="flex items-center space-x-3 p-2 hover:bg-green-50 rounded cursor-pointer">
+                            <input type="radio" name="q9" value="B">
+                            <span>B. Menjulur ke Kiri (Negatively Skewed)</span>
+                        </label>
+                        <label class="flex items-center space-x-3 p-2 hover:bg-green-50 rounded cursor-pointer">
+                            <input type="radio" name="q9" value="C">
+                            <span>C. Menjulur ke Kanan (Positively Skewed)</span>
+                        </label>
+                        <label class="flex items-center space-x-3 p-2 hover:bg-green-50 rounded cursor-pointer">
+                            <input type="radio" name="q9" value="D">
+                            <span>D. Bimodal</span>
+                        </label>
+                        <label class="flex items-center space-x-3 p-2 hover:bg-green-50 rounded cursor-pointer">
+                            <input type="radio" name="q9" value="E">
+                            <span>E. Uniform</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Q10 -->
+                <div class="glass-panel rounded-2xl p-6 question-card">
+                    <p class="font-bold text-lg mb-4">10. Diketahui data: Min=2, Q1=5, Median=8, Q3=12, Max=20. Berapakah Rentang (Range) dari data tersebut?</p>
+                    <div class="space-y-2">
+                        <label class="flex items-center space-x-3 p-2 hover:bg-green-50 rounded cursor-pointer">
+                            <input type="radio" name="q10" value="A">
+                            <span>A. 7</span>
+                        </label>
+                        <label class="flex items-center space-x-3 p-2 hover:bg-green-50 rounded cursor-pointer">
+                            <input type="radio" name="q10" value="B">
+                            <span>B. 10</span>
+                        </label>
+                        <label class="flex items-center space-x-3 p-2 hover:bg-green-50 rounded cursor-pointer">
+                            <input type="radio" name="q10" value="C">
+                            <span>C. 15</span>
+                        </label>
+                        <label class="flex items-center space-x-3 p-2 hover:bg-green-50 rounded cursor-pointer">
+                            <input type="radio" name="q10" value="D">
+                            <span>D. 18</span>
+                        </label>
+                        <label class="flex items-center space-x-3 p-2 hover:bg-green-50 rounded cursor-pointer">
+                            <input type="radio" name="q10" value="E">
+                            <span>E. 20</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Submit Button -->
+            <div class="flex justify-center pt-6 pb-12">
+                <button type="submit" id="btnKirim" class="bg-gradient-to-r from-green-600 to-green-500 hover:from-green-700 hover:to-green-600 text-white font-bold py-4 px-12 rounded-full shadow-lg transform transition hover:scale-105 focus:outline-none focus:ring-4 focus:ring-green-300 text-xl">
+                    KIRIM JAWABAN
+                </button>
+            </div>
+
+        </form>
+
+    </div>
+
+    <!-- Success Modal -->
+    <div id="successModal" class="fixed inset-0 bg-gray-900 bg-opacity-50 hidden flex items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-2xl p-8 max-w-sm w-full text-center shadow-2xl transform transition-all scale-100">
+            <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <svg class="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                </svg>
+            </div>
+            <h3 class="text-2xl font-bold text-gray-800 mb-2">Data sudah terkirim</h3>
+            <p class="text-gray-600 mb-6">Terima kasih telah mengerjakan LKPD ini.</p>
+            <p id="scoreDisplay" class="text-lg font-bold text-green-700 mb-6"></p>
+            <button onclick="closeModal()" class="w-full bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold py-3 px-6 rounded-xl transition">
+                TUTUP
+            </button>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="fixed inset-0 bg-white bg-opacity-70 hidden flex items-center justify-center z-50">
+        <div class="animate-spin rounded-full h-16 w-16 border-t-4 border-b-4 border-green-600"></div>
+    </div>
+
+    <script>
+        // Answer Key
+        const answers = {
+            q1: 'C', // Diagram Kotak Garis
+            q2: 'C', // 50
+            q3: 'B', // 30
+            q4: 'C', // 70-30 = 40
+            q5: 'C', // 50% data di tengah
+            q6: 'B', // Garis perpanjangan
+            q7: 'B', // Lebih homogen
+            q8: 'C', // Rumus outlier
+            q9: 'C', // Positively Skewed (Median closer to Q1 means data is bunched at low end, tail to right) - wait. 
+                     // Correction: If Median is close to Q1, the left box is small. The right box is large. 
+                     // This usually means Positively Skewed (Long tail to the right). Correct.
+            q10: 'D' // 20 - 2 = 18
+        };
+
+        function submitData() {
+            // Validate Identity
+            const nama = document.getElementById('nama').value.trim();
+            const kelas = document.getElementById('kelas').value.trim();
+            const tujuan = document.getElementById('tujuan').value;
+
+            if (!nama || !kelas) {
+                alert('Mohon lengkapi Nama dan Kelas terlebih dahulu.');
+                return;
+            }
+
+            // Calculate Score
+            let score = 0;
+            let answeredCount = 0;
+            const totalQuestions = 10;
+
+            for (let i = 1; i <= totalQuestions; i++) {
+                const radios = document.getElementsByName('q' + i);
+                let selected = null;
+                for (const radio of radios) {
+                    if (radio.checked) {
+                        selected = radio.value;
+                        break;
+                    }
+                }
+
+                if (selected) {
+                    answeredCount++;
+                    if (selected === answers['q' + i]) {
+                        score += 10; // 100 / 10 = 10 points each
+                    }
+                }
+            }
+
+            if (answeredCount < totalQuestions) {
+                const confirmSubmit = confirm(`Anda baru menjawab ${answeredCount} dari ${totalQuestions} soal. Yakin ingin mengirim?`);
+                if (!confirmSubmit) return;
+            }
+
+            // Show loading
+            document.getElementById('loadingOverlay').classList.remove('hidden');
+            document.getElementById('loadingOverlay').classList.add('flex');
+
+            const formData = {
+                nama: nama,
+                kelas: kelas,
+                tujuan: tujuan,
+                score: score
+            };
+
+            // Send to Google Apps Script
+            if (typeof google !== 'undefined' && google.script) {
+                google.script.run
+                    .withSuccessHandler(onSuccess)
+                    .withFailureHandler(onFailure)
+                    .processForm(formData);
+            } else {
+                // Fallback for development/preview (simulating success)
+                console.log('Google Script API not found (Local Dev Mode)');
+                console.log('Data to send:', formData);
+                setTimeout(() => {
+                    onSuccess(score);
+                }, 1500);
+            }
+        }
+
+        function onSuccess(result) {
+            document.getElementById('loadingOverlay').classList.add('hidden');
+            document.getElementById('loadingOverlay').classList.remove('flex');
+            
+            // If result is the return value from GAS (usually "Success"), we use the calculated score from the form or pass it back.
+            // For simplicity, I'll grab the score again or pass it through. 
+            // Ideally GAS returns something, but here we just show the modal.
+            
+            // Check if result is a number (local dev) or string. 
+            // In a real app, I'd pass score back or just show "Score" calculated locally.
+            // Let's just recalculate locally for display or assume the local var 'score' is available if scope allowed,
+            // but scope is tricky here. Let's recalculate simply for display.
+            
+            // Recalculate just for display text (Logic duplication but safe)
+            let currentScore = 0;
+            for (let i = 1; i <= 10; i++) {
+                const radios = document.getElementsByName('q' + i);
+                for (const radio of radios) {
+                    if (radio.checked && radio.value === answers['q' + i]) {
+                        currentScore += 10;
+                    }
+                }
+            }
+            
+            document.getElementById('scoreDisplay').innerText = "Nilai Anda: " + currentScore;
+            document.getElementById('successModal').classList.remove('hidden');
+            document.getElementById('successModal').classList.add('flex');
+        }
+
+        function onFailure(error) {
+            document.getElementById('loadingOverlay').classList.add('hidden');
+            document.getElementById('loadingOverlay').classList.remove('flex');
+            alert('Gagal mengirim data: ' + error.message);
+        }
+
+        function closeModal() {
+            document.getElementById('successModal').classList.add('hidden');
+            document.getElementById('successModal').classList.remove('flex');
+            // Optional: Disable form or reset
+            document.getElementById('btnKirim').disabled = true;
+            document.getElementById('btnKirim').innerText = "Sudah Dikirim";
+            document.getElementById('btnKirim').classList.add('bg-gray-400');
+            document.getElementById('btnKirim').classList.remove('bg-gradient-to-r');
+        }
+    </script>
+</body>
+</html>
